@@ -45,7 +45,13 @@ jobs:
           fail=0
           for f in examples/*.sh scripts/*.sh; do
             [ -e "$f" ] || continue
-            if sh -n "$f"; then echo "  ok  $f"; else echo "FAIL $f"; fail=1; fi
+            # Check each script with the shell its first line names: a bash
+            # script may use syntax that plain sh rejects.
+            case "$(head -n 1 "$f")" in
+              *bash*) shell=bash ;;
+              *)      shell=sh ;;
+            esac
+            if "$shell" -n "$f"; then echo "  ok  $f ($shell)"; else echo "FAIL $f ($shell)"; fail=1; fi
           done
           exit $fail
 
